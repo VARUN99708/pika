@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Gift</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #ffdde1;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .login-box, .gift-scene {
+        text-align: center;
+    }
+    .login-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+    input {
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        width: 80%;
+    }
+    button {
+        padding: 10px 15px;
+        margin-top: 10px;
+        border: none;
+        background: #d6336c;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #b52d5a;
+    }
+    .gift-box {
+        width: 200px;
+        animation: bounce 1s infinite alternate;
+    }
+    @keyframes bounce {
+        from { transform: translateY(0); }
+        to { transform: translateY(-15px); }
+    }
+    .message {
+        font-size: 2em;
+        color: #ff4081;
+        animation: fadeIn 1s ease-in-out forwards;
+        opacity: 0;
+    }
+    @keyframes fadeIn {
+        to { opacity: 1; }
+    }
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+
+<!-- Password Screen -->
+<div class="login-box" id="loginScreen">
+    <h2>🎁 Enter Password to Open Your Gift</h2>
+    <input type="password" id="password" placeholder="Enter password">
+    <br>
+    <button onclick="checkPassword()">Open Gift</button>
+</div>
+
+<!-- Gift Scene -->
+<div class="gift-scene" id="giftScene" style="display:none;">
+    <img src="https://i.imgur.com/OX3h3Fv.png" class="gift-box" id="giftBox" alt="Gift Box">
+    <h2 class="message" id="giftMessage"></h2>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+const correctPassword = "Secret123"; // Change password
+const giftText = "🎉 Happy Birthday! 🎉"; // Change your event text
+const giftBoxImg = document.getElementById("giftBox");
+const giftMessage = document.getElementById("giftMessage");
+const loginScreen = document.getElementById("loginScreen");
+const giftScene = document.getElementById("giftScene");
+
+// Confetti setup
+const canvas = document.getElementById("confettiCanvas");
+const ctx = canvas.getContext("2d");
+let confetti = [];
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function checkPassword() {
+    let entered = document.getElementById("password").value;
+    if (entered === correctPassword) {
+        loginScreen.style.display = "none";
+        giftScene.style.display = "block";
+        playGiftAnimation();
+    } else {
+        alert("Wrong password!");
+    }
+}
+
+function playGiftAnimation() {
+    setTimeout(() => {
+        giftBoxImg.src = "https://i.imgur.com/Jt6plXk.png"; // Mickey Mouse happy image
+        giftMessage.textContent = giftText;
+        startConfetti();
+    }, 3000); // 3 seconds before blast
+}
+
+// Confetti animation
+function startConfetti() {
+    for (let i = 0; i < 150; i++) {
+        confetti.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            r: Math.random() * 6 + 4,
+            d: Math.random() * 0.5 + 0.5,
+            color: hsl(${Math.random() * 360}, 100%, 50%),
+            tilt: Math.random() * 10 - 10
+        });
+    }
+    drawConfetti();
+}
+
+function drawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confetti.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI*2, false);
+        ctx.fillStyle = c.color;
+        ctx.fill();
+    });
+    updateConfetti();
+    requestAnimationFrame(drawConfetti);
+}
+
+function updateConfetti() {
+    confetti.forEach(c => {
+        c.y += c.d;
+        c.x += Math.sin(c.tilt / 20);
+        if (c.y > canvas.height) {
+            c.y = -10;
+            c.x = Math.random() * canvas.width;
+        }
+    });
+}
+</script>
+
+</body>
+</html>
